@@ -1,0 +1,12 @@
+yolo_vk - YOLO26n inference on the Raspberry Pi 5 GPU (Vulkan/WGSL)
+Copyright (C) 2026 ebeutz
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or (at your
+option) any later version. See LICENSE for the full text.
+
+models/yolo26n_384x640.onnx is the Ultralytics YOLO26n model exported to
+ONNX. It is Ultralytics' work, distributed under AGPL-3.0
+(https://github.com/ultralytics/ultralytics); it is not covered by the
+copyright line above.

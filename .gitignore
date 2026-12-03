@@ -1,0 +1,6 @@
+/target
+/.cache
+/src.bak_*
+*.jpg
+*.png
+*.bin
