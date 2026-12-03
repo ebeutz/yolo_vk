@@ -16,6 +16,9 @@ Press Esc or close the window to stop.
 
 ## Before launching
 
+- Build both programs once: `cargo build --release -p yolo_vk -p oak_frames` (depthai is prebuilt and
+  linked into `oak_frames`; no Python environment is used).
+
 - Only one program can use the OAK-D at a time. Stop the ROS camera node, or any other YOLO window, first.
 - Over SSH the window still appears on the Pi's own desktop: the script sends it to the desktop's Wayland compositor (or, if there is none, to X display `:0`).
 - The last processed frame is saved to `~/robocar_tools/yolo_vk/last_vk.jpg`.

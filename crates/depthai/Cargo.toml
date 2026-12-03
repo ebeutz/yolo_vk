@@ -1,0 +1,8 @@
+[package]
+name = "depthai"
+version = "0.1.0"
+description = "Rust bindings to a prebuilt, statically linked depthai-core v2 (Luxonis OAK cameras)"
+license = "AGPL-3.0-or-later"
+edition = "2024"
+links = "depthai"
+build = "build.rs"

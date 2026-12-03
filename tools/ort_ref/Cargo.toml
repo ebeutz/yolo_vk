@@ -1,0 +1,20 @@
+[package]
+name = "ort_ref"
+version = "0.1.0"
+description = "ONNX Runtime reference for yolo_vk --selftest: letterboxed input.bin and the model's output ref.bin"
+license = "AGPL-3.0-or-later"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-17"] }
+
+[features]
+# download-binaries: ONNX Runtime is downloaded at build time and linked statically. Its aarch64 build
+# needs the C++ runtime of GCC 14 (Raspberry Pi OS trixie); on bookworm use load-dynamic instead.
+# load-dynamic: ONNX Runtime >= 1.17 is loaded at run time from ORT_DYLIB_PATH (e.g. the libonnxruntime.so
+# of the onnxruntime pip wheel).
+default = ["download-binaries"]
+download-binaries = ["ort/download-binaries", "ort/tls-rustls"]
+load-dynamic = ["ort/load-dynamic"]

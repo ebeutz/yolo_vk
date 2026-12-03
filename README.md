@@ -17,15 +17,21 @@ camera. In f32 mode it takes about 109 ms per frame and its output matches ONNX 
   (`vulkaninfo` should list "V3D 7.1").
 - A recent stable Rust from rustup (developed with 1.100). Debian's packaged Rust 1.85 is too old for
   some of the dependencies.
-- For the live camera: a Luxonis OAK-D and a Python environment with `depthai` 2.x.
-- For `--selftest` only: Python with `onnx`, `onnxruntime`, `numpy` and `Pillow`.
+- For the live camera: a Luxonis OAK-D. depthai-core 2.34 comes prebuilt for 64-bit ARM in
+  `crates/depthai` and is linked statically, so the Pi needs no Python, no depthai install and no C++
+  compiler. As with any depthai program, a user other than root needs Luxonis' udev rule for the camera.
+- For `--selftest` only: ONNX Runtime, which `ort_ref` downloads when it is built (see below).
+
+Everything is Rust; there is no Python left in the repository.
 
 `.cargo/config.toml` builds for `target-cpu=cortex-a76`, the Pi 5's CPU.
 
 ## Build
 
 ```
-cargo build --release
+cargo build --release                 # the detector (yolo_vk, kbench)
+cargo build --release -p oak_frames   # the OAK-D frame source (links the prebuilt depthai)
+cargo build --release -p ort_ref      # the ONNX Runtime reference for --selftest
 ```
 
 The first run after a build or a driver update compiles the GPU
@@ -53,15 +59,29 @@ YVK_PROFILE_OPS=1 ./target/release/yolo_vk models/yolo26n_384x640.onnx --profile
 The positional arguments are the maximum frame count and the confidence threshold; `--show` opens the
 window. See `launch_yolo.md` for the options and expected speed.
 
-`run_oak.sh` gets its frames from `../yolo_rs/oak_frames.py`, run with the depthai environment at
-`/home/pi/env`. Neither is part of this repository, so adjust those two paths for another setup.
-The script writes raw 640x360 RGB frames to stdout; any program that does the same can feed `--stream`.
+`run_oak.sh` gets its frames from `oak_frames` (`crates/oak_frames`), which streams the OAK-D's colour
+camera as raw 640x360 RGB frames to stdout; any program that does the same can feed `--stream`.
+`oak_frames --list` lists the cameras it can see; `oak_frames --help` shows its options (size, fps,
+device, USB 2).
 
 ## Checking correctness
 
 ```
-python3 tools/ort_ref.py models/yolo26n_384x640.onnx image.jpg outdir
+./target/release/ort_ref models/yolo26n_384x640.onnx image.jpg outdir
 ./target/release/yolo_vk models/yolo26n_384x640.onnx --selftest outdir/input.bin outdir/ref.bin
+```
+
+`ort_ref` writes the same `input.bin` as the earlier Python script did (Pillow's bilinear resize is ported
+bit for bit; JPEG decoding can differ by a level or two from Pillow's), and the ONNX Runtime output of it.
+Extra arguments after `outdir` name intermediate tensors to dump as `<name>.ref.bin`.
+
+By default the build downloads ONNX Runtime and links it statically. Its 64-bit ARM build needs
+glibc 2.38 and GCC 14's C++ runtime, that is Raspberry Pi OS trixie. On bookworm, load ONNX Runtime at
+run time instead, for example the library in the `onnxruntime` pip wheel (version 1.17 or later):
+
+```
+cargo build --release -p ort_ref --no-default-features --features load-dynamic
+ORT_DYLIB_PATH=/path/to/onnxruntime/capi/libonnxruntime.so.1.32.0 ./target/release/ort_ref ...
 ```
 
 The selftest compares the GPU output with ONNX Runtime's. It reports the largest error, the score error
@@ -77,7 +97,9 @@ and the box error. `YVK_F16=0` runs in f32, which matches exactly.
 | `src/gpu.rs` | Vulkan device made with ash (robustBufferAccess off), wrapped into wgpu |
 | `src/main.rs` | CLI: image, `--stream`, `--selftest`, `--profile` |
 | `src/bin/kbench.rs` | Kernel microbenchmark |
-| `tools/ort_ref.py` | ONNX Runtime reference for `--selftest` |
+| `crates/depthai` | Rust bindings to depthai-core, prebuilt for aarch64 (see its README) |
+| `crates/oak_frames` | OAK-D colour camera -> raw RGB frames on stdout |
+| `tools/ort_ref` | ONNX Runtime reference for `--selftest` |
 | `models/` | YOLO26n exported to ONNX at 384x640 |
 
 ## Tuning switches

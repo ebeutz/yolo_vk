@@ -4,3 +4,4 @@
 *.jpg
 *.png
 *.bin
+/crates/depthai/build-prebuilt/_work

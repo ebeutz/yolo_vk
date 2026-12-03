@@ -3,7 +3,7 @@
 //!
 //! Image:    yolo_vk <model.onnx> <image> [out.jpg] [conf]
 //! Stream:   yolo_vk <model.onnx> --stream WxH [out.jpg] [conf] [max_frames] [--show]
-//!           (raw RGB8 frames on stdin, e.g. from ../yolo_rs/oak_frames.py)
+//!           (raw RGB8 frames on stdin, e.g. from oak_frames: crates/oak_frames)
 //! Selftest: yolo_vk <model.onnx> --selftest <input.bin> <reference.bin>   (raw f32, e.g. from ONNX Runtime)
 //! Profile:  yolo_vk <model.onnx> --profile <image>
 //! Debug:    YVK_DEBUG=name1,name2 yolo_vk <model.onnx> --selftest ...  dumps those tensors to <name>.bin

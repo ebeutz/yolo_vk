@@ -16,5 +16,9 @@ pollster = "1.0.3"
 prost = "0.14.6"
 wgpu = { version = "30.0.2", default-features = false, features = ["vulkan", "wgsl"] }
 
+[workspace]
+# `cargo build` builds yolo_vk alone; the others with -p (see README).
+members = ["crates/depthai", "crates/oak_frames", "tools/ort_ref"]
+
 [profile.release]
 opt-level = 3

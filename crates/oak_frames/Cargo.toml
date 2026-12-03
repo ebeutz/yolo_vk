@@ -1,0 +1,9 @@
+[package]
+name = "oak_frames"
+version = "0.1.0"
+description = "Streams an OAK camera's colour preview as raw RGB8 frames on stdout (frame source for yolo_vk --stream)"
+license = "AGPL-3.0-or-later"
+edition = "2024"
+
+[dependencies]
+depthai = { path = "../depthai" }

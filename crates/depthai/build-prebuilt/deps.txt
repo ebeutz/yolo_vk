@@ -1,0 +1,16 @@
+# Sources of depthai-core's Hunter dependencies (name, git repository, commit or tag), as pinned by
+# depthai-core v2.34.0's cmake/Hunter/config.cmake and Hunter's defaults. build.sh fetches them with git
+# (GitHub's archive downloads are not needed) and points Hunter at local tarballs made from them.
+hunter https://github.com/cpp-pm/hunter 9d9242b60d5236269f894efd3ddd60a9ca83dd7f
+nlohmann_json https://github.com/nlohmann/json v3.9.1
+XLink https://github.com/luxonis/XLink b0be8f9d9d24eac43fbe4ac9313f9afe425c6dba
+BZip2 https://github.com/cpp-pm/bzip2 v1.0.8-p0
+spdlog https://github.com/gabime/spdlog v1.8.2
+libarchive-luxonis https://github.com/luxonis/libarchive 45baa3a3e57104519e1165bcd5ac29c3bd8c9f3a
+FP16 https://github.com/luxonis/FP16 c911175d2717e562976e606c6e5f799bf40cf94e
+libnop https://github.com/luxonis/libnop ab842f51dc2eb13916dc98417c2186b78320ed10
+ZLIB https://github.com/luxonis/zlib v1.2.11-p2
+libusb-luxonis https://github.com/luxonis/libusb b7e4548958325b18feb73977163ad44398099534
+ghc_filesystem https://github.com/luxonis/filesystem d29630953f3526b61842d937764f012503a79ec3
+lzma https://github.com/hunter-packages/lzma v5.2.3-p4
+psimd https://github.com/Maratyszcza/psimd 072586a71b55b7f8c584153d223e95687148a900

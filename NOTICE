@@ -10,3 +10,10 @@ models/yolo26n_384x640.onnx is the Ultralytics YOLO26n model exported to
 ONNX. It is Ultralytics' work, distributed under AGPL-3.0
 (https://github.com/ultralytics/ultralytics); it is not covered by the
 copyright line above.
+
+crates/depthai/prebuilt/ contains depthai-core (Luxonis, MIT licence) and the
+libraries it uses, compiled from source, together with the OAK device firmware
+that depthai-core embeds. Each keeps its own licence; their licence texts are in
+crates/depthai/prebuilt/aarch64-unknown-linux-gnu/licenses/. libusb is LGPL-2.1:
+its source and the script that builds and links it (crates/depthai/build-prebuilt)
+are provided so that it can be rebuilt and relinked.
