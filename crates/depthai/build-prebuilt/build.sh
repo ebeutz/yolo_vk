@@ -3,7 +3,7 @@
 # depthai-core v2 with all its dependencies, plus the C shim (../shim), cross-compiled for 64-bit ARM
 # with Debian bookworm's gcc 12 and glibc 2.36, so the result links on Raspberry Pi OS bookworm and trixie.
 #
-# Host: x86_64 Debian or Ubuntu with git, cmake (>= 3.16), ninja, curl, xz, dpkg-deb and python3.
+# Host: x86_64 Debian or Ubuntu with git, cmake (>= 3.16), ninja, curl, xz, dpkg-deb and rustc.
 # Network: deb.debian.org (the cross toolchain), git clones from github.com, and artifacts.luxonis.com
 # (the device firmware that depthai-core embeds). Everything goes into $WORK (default ./_work).
 #
@@ -63,7 +63,8 @@ grep -v '^#' "$HERE/deps.txt" | while read -r name url ref; do
 done
 rm -rf "$WORK/psimd" && mkdir -p "$WORK/psimd"
 git -C "$WORK/git/psimd" archive FETCH_HEAD | tar -x -C "$WORK/psimd"
-python3 -I "$HERE/patch_hunter.py" "$SRC" "$WORK/sums.txt" "$WORK/psimd"
+rustc --edition 2024 -O -o "$WORK/patch_hunter" "$HERE/patch_hunter.rs"
+"$WORK/patch_hunter" "$SRC" "$WORK/sums.txt" "$WORK/psimd"
 
 # 3. depthai-core (static, no OpenCV / CURL / backtraces), installed into $WORK/install.
 log "depthai-core $DEPTHAI_TAG"

@@ -41,12 +41,13 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 crates/depthai/build-prebuilt/build.sh
 ```
 
-It runs on an x86_64 Debian or Ubuntu host (git, cmake, ninja, curl, xz, dpkg-deb, python3) and takes a
+It runs on an x86_64 Debian or Ubuntu host (git, cmake, ninja, curl, xz, dpkg-deb, rustc) and takes a
 few minutes. It:
 
 1. unpacks Debian bookworm's aarch64 cross compiler (gcc 12, glibc 2.36) from deb.debian.org;
 2. clones depthai-core at the tag and every dependency it pins (`build-prebuilt/deps.txt`) with git, and
-   points depthai's Hunter package manager at local tarballs made from them (`patch_hunter.py`);
+   points depthai's Hunter package manager at local tarballs made from them (`patch_hunter.rs`, a
+   single-file Rust program that `build.sh` compiles with `rustc`);
    most of these tarballs have the same SHA1 as GitHub's archives, which depthai pins;
 3. builds depthai-core statically (no OpenCV, CURL or backtrace support; libusb static, without udev),
    with the device firmware from artifacts.luxonis.com embedded as depthai does by default;
