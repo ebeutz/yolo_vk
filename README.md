@@ -31,6 +31,7 @@ Everything is Rust; there is no Python left in the repository.
 ```
 cargo build --release                 # the detector (yolo_vk, kbench)
 cargo build --release -p oak_frames   # the OAK-D frame source (links the prebuilt depthai)
+cargo build --release -p yolo_ros --features oak   # the ROS 2 node (see "ROS 2" below)
 cargo build --release -p ort_ref      # the ONNX Runtime reference for --selftest
 ```
 
@@ -64,6 +65,50 @@ camera as raw 640x360 RGB frames to stdout; any program that does the same can f
 `oak_frames --list` lists the cameras it can see; `oak_frames --help` shows its options (size, fps,
 device, USB 2).
 
+## ROS 2
+
+`yolo_ros` (`crates/yolo_ros`) runs the detector as a ROS 2 node. It is Rust like the rest: it speaks
+DDS itself through the [ros2-client](https://crates.io/crates/ros2-client) crate (0.12, on RustDDS), so
+neither the Pi nor the build needs a ROS installation, colcon, Python or C++ (ROS 2 has no packages for
+Raspberry Pi OS anyway). It talks to ROS 2 Jazzy nodes on the default Fast DDS and on Cyclone DDS; for
+peers on Humble build it with `--no-default-features --features humble` (plus `oak` on the Pi).
+
+```
+./run_ros.sh            # OAK-D -> GPU -> /detections, and the camera images on /image_raw
+./run_ros.sh --conf 0.4 --annotated-topic image_annotated --ros-args -r __ns:=/robot
+./target/release/yolo_ros --image-topic /camera/image_raw   # detect on another node's images
+```
+
+The node gets its images in one of two ways:
+- `--source oak` (what `run_ros.sh` uses, build feature `oak`, 64-bit ARM only): it opens the OAK-D
+  itself, since only one program can, and publishes every camera frame (640x360 rgb8 at 25 fps) on
+  `image_raw` in place of the ROS camera node. Stop the ROS camera node first.
+- `--source topic` (default; any machine): it subscribes to a `sensor_msgs/Image` topic (rgb8, bgr8,
+  rgba8, bgra8, mono8) and always detects on the newest image, dropping the ones that arrived meanwhile.
+
+| Topic (default name) | Type | QoS |
+|---|---|---|
+| `detections` | `vision_msgs/msg/Detection2DArray` | reliable, volatile, keep last 10 |
+| `image_raw` (in, or out with `--source oak`) | `sensor_msgs/msg/Image` | best effort, volatile, keep last (sensor data) |
+| `image_annotated` (only with `--annotated-topic`) | `sensor_msgs/msg/Image`, rgb8, boxes drawn | best effort, volatile, keep last 5 |
+
+Every processed image gives one `Detection2DArray` (also when nothing was found), with the image's
+header (stamp, frame_id; the OAK-D's frames carry their capture time and `oak_rgb_camera_optical_frame`).
+Each box is a `Detection2D` with the same header, `bbox` centre and size in pixels of the source image,
+and one `ObjectHypothesisWithPose` whose `class_id` is the COCO name (`person`, `car`, ...; `--class-id
+index` gives "0".."79") and `score` the confidence (0..1).
+
+`yolo_ros --help` lists the options. Each is also a ROS parameter (`--ros-args -p conf:=0.5`, `ros2 param
+list /yolo_vk`); `conf` can be changed while it runs (`ros2 param set /yolo_vk conf 0.5`). `--ros-args`
+also takes remappings of the topic names, the node name and the namespace (`-r detections:=/yolo/dets
+-r __node:=yolo -r __ns:=/robot`); parameter files are not supported. `ROS_DOMAIN_ID` selects the domain;
+`ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` (or the older `ROS_LOCALHOST_ONLY=1`) keeps it on this machine;
+`ROS_STATIC_PEERS` is not supported. The YVK_* switches apply as for `yolo_vk`.
+
+Images are large for best-effort UDP: if a subscriber on Fast DDS on another process or machine misses
+frames, raise the kernel's default socket receive buffer where it runs, e.g.
+`sudo sysctl -w net.core.rmem_default=8388608 net.core.rmem_max=16777216`.
+
 ## Checking correctness
 
 ```
@@ -95,10 +140,14 @@ and the box error. `YVK_F16=0` runs in f32, which matches exactly.
 | `src/engine.rs` | Graph planner and runner: layouts, buffer placement, fusion, dispatch |
 | `src/shaders.rs` | WGSL kernel generators (convs, attention, pools, head, ...) |
 | `src/gpu.rs` | Vulkan device made with ash (robustBufferAccess off), wrapped into wgpu |
+| `src/detect.rs` | Letterbox, box decoding, NMS, COCO names, drawing |
+| `src/lib.rs` | The engine and `detect` as a library, for `kbench` and `yolo_ros` |
 | `src/main.rs` | CLI: image, `--stream`, `--selftest`, `--profile` |
 | `src/bin/kbench.rs` | Kernel microbenchmark |
 | `crates/depthai` | Rust bindings to depthai-core, prebuilt for aarch64 (see its README) |
 | `crates/oak_frames` | OAK-D colour camera -> raw RGB frames on stdout |
+| `crates/yolo_ros` | ROS 2 node: images in, `vision_msgs` detections out (pure Rust, no ROS install) |
+| `run_oak.sh`, `run_ros.sh` | Launch the OAK-D with the detector: window / log, or ROS 2 |
 | `tools/ort_ref` | ONNX Runtime reference for `--selftest` |
 | `models/` | YOLO26n exported to ONNX at 384x640 |
 

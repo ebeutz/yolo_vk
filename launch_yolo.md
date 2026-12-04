@@ -38,3 +38,23 @@ The script runs the camera at 25 fps and always detects on the newest frame, so 
 
 The very first start after the program or the GPU driver changed takes about 20 seconds longer:
 the GPU programs are compiled once and then cached in `~/.cache/mesa_shader_cache`.
+
+## As a ROS 2 node
+
+```
+~/robocar_tools/yolo_vk/run_ros.sh
+```
+
+The same camera and detector, but the results go to ROS 2 instead of a window: the detections on
+`/detections` (`vision_msgs/msg/Detection2DArray`) and the camera images on `/image_raw`
+(`sensor_msgs/msg/Image`, 640x360 rgb8, 25 fps), so it replaces the ROS camera node (stop that first).
+No ROS installation is needed on the Pi. Build it once with
+`cargo build --release -p yolo_ros --features oak`.
+
+- Options go after the command: `--conf 0.4` (threshold), `--annotated-topic image_annotated` (also
+  publish the images with the boxes drawn), `--image-topic ""` (do not publish the camera images),
+  `--ros-args -r __ns:=/robot` (namespace). `yolo_ros --help` lists them all.
+- `ROS_DOMAIN_ID=5` in front of the command uses another ROS domain, `OAK_FPS=10` a slower camera.
+- Check from any machine with ROS 2 in the same network and domain: `ros2 topic echo /detections`,
+  `ros2 topic hz /detections`, `ros2 param set /yolo_vk conf 0.5`.
+- It prints a line with the speed and the last detections every 5 seconds (`--verbose`: every frame).

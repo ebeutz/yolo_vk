@@ -1,0 +1,29 @@
+[package]
+name = "yolo_ros"
+version = "0.1.0"
+description = "ROS 2 node for yolo_vk: detections as vision_msgs/Detection2DArray, in pure Rust (no ROS installation needed)"
+license = "AGPL-3.0-or-later"
+edition = "2024"
+
+[features]
+default = ["jazzy"]
+# ROS 2 distribution of the peers (node-graph id format): jazzy (also kilted) or humble.
+jazzy = ["ros2-client/jazzy"]
+humble = ["ros2-client/humble"]
+# --source oak: read the OAK-D directly (links the prebuilt depthai-core: aarch64 only).
+oak = ["dep:depthai", "dep:libc"]
+
+[dependencies]
+anyhow = "1.0.105"
+depthai = { path = "../depthai", optional = true }
+futures = { version = "0.3.28", default-features = false, features = ["executor"] }
+image = { version = "0.25", default-features = false }
+libc = { version = "0.2", optional = true }
+ros2-client = { version = "0.12.1", default-features = false, features = ["dds", "mio_1"] }
+serde = { version = "1", features = ["derive"] }
+serde_bytes = "0.11"
+yolo_vk = { path = "../.." }
+
+[dev-dependencies]
+byteorder = "1"
+cdr-encoding = "0.11"

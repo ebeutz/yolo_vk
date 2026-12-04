@@ -18,7 +18,7 @@ wgpu = { version = "30.0.2", default-features = false, features = ["vulkan", "wg
 
 [workspace]
 # `cargo build` builds yolo_vk alone; the others with -p (see README).
-members = ["crates/depthai", "crates/oak_frames", "tools/ort_ref"]
+members = ["crates/depthai", "crates/oak_frames", "crates/yolo_ros", "tools/ort_ref"]
 
 [profile.release]
 opt-level = 3
