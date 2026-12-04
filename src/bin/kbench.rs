@@ -19,8 +19,7 @@
 //! bindings after the uniform block: YVK_WVIEWS) are bound KB_VIEW_BYTES (default 32) apart.
 //! A shader that uses a subgroup builtin (the engine's output-split kernels) gets the subgroup feature.
 use std::time::Instant;
-#[path = "../gpu.rs"]
-mod gpu;
+use yolo_vk::gpu;
 use wgpu::util::DeviceExt;
 
 fn env(n: &str, d: usize) -> usize { std::env::var(n).ok().and_then(|v| v.parse().ok()).unwrap_or(d) }
